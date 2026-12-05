@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BaseVie Manager – Tabelbala</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=Cairo:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #050b12;
+  --bg-card: #0a1520;
+  --bg-panel: #0d1d2e;
+  --bg-hover: #132030;
+  --border: #1a3045;
+  --border-bright: #1e4060;
+  --accent: #00b4d8;
+  --accent-glow: rgba(0,180,216,0.15);
+  --green: #00e676;
+  --amber: #ffab00;
+  --red: #ff3d57;
+  --text-primary: #e0f0ff;
+  --text-secondary: #7ba0bb;
+  --text-dim: #3a6070;
+  --gold: #d4a843;
+  --font-head: 'Rajdhani', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-ar: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+}
+
+/* RTL GLOBAL */
+[dir="rtl"] { font-family: var(--font-ar) !important; }
+[dir="rtl"] .nav-item { border-left: none; border-right: 2px solid transparent; flex-direction: row-reverse; }
+[dir="rtl"] .nav-item.active { border-right-color: var(--accent); }
+[dir="rtl"] .nav-badge { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .sidebar { border-right: none; border-left: 1px solid var(--border); }
+[dir="rtl"] .panel-header { flex-direction: row-reverse; }
+[dir="rtl"] .stat-icon { right: auto; left: 16px; }
+[dir="rtl"] .topbar { flex-direction: row-reverse; }
+[dir="rtl"] .topbar-left { flex-direction: row-reverse; }
+[dir="rtl"] .topbar-right { flex-direction: row-reverse; }
+[dir="rtl"] .page-header { flex-direction: row-reverse; }
+[dir="rtl"] .vc-header { flex-direction: row-reverse; }
+[dir="rtl"] .vc-actions { flex-direction: row-reverse; }
+[dir="rtl"] .modal-header { flex-direction: row-reverse; }
+[dir="rtl"] .modal-footer { flex-direction: row-reverse; }
+[dir="rtl"] .alert-box { flex-direction: row-reverse; border-left: none; border-right: 3px solid; }
+[dir="rtl"] .alert-danger { border-color: var(--red); }
+[dir="rtl"] .alert-warning { border-color: var(--amber); }
+[dir="rtl"] .alert-info { border-color: var(--accent); }
+[dir="rtl"] .timeline { padding-left: 0; padding-right: 20px; border-left: none; border-right: 1px solid var(--border); }
+[dir="rtl"] .timeline-item { padding: 0 20px 20px 0; }
+[dir="rtl"] .timeline-item::before { left: auto; right: -5px; }
+[dir="rtl"] th { text-align: right; }
+[dir="rtl"] .search-bar { flex-direction: row-reverse; }
+[dir="rtl"] .filter-row { flex-direction: row-reverse; }
+[dir="rtl"] .login-role-tabs { flex-direction: row-reverse; }
+[dir="rtl"] .form-row { direction: rtl; }
+[dir="rtl"] .login-box { direction: rtl; text-align: right; }
+[dir="rtl"] .login-logo { text-align: center; }
+[dir="rtl"] .login-error { text-align: center; }
+[dir="rtl"] .btn { flex-direction: row-reverse; }
+[dir="rtl"] .stats-row { direction: rtl; }
+[dir="rtl"] .grid-2, [dir="rtl"] .grid-3 { direction: rtl; }
+[dir="rtl"] .vc-info { direction: rtl; }
+[dir="rtl"] .studio-grid { direction: rtl; }
+[dir="rtl"] .validation-card { border-left: none; border-right: 3px solid var(--accent); }
+[dir="rtl"] .studio-status { flex-direction: row-reverse; }
+[dir="rtl"] .notif-badge { right: auto; left: -4px; }
+[dir="rtl"] .login-field { text-align: right; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-head);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,180,216,0.013) 2px, rgba(0,180,216,0.013) 4px);
+  pointer-events: none; z-index: 9999;
+}
+
+/* ═══ LANG SWITCHER ═══ */
+.lang-switcher {
+  display: flex; gap: 0;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.lang-btn {
+  padding: 5px 13px; background: transparent;
+  border: none; cursor: pointer; font-size: 12px;
+  color: var(--text-secondary); transition: all 0.2s;
+  font-family: var(--font-head); letter-spacing: 1px;
+}
+.lang-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+.lang-btn:hover:not(.active) { color: var(--accent); }
+
+/* ═══ LOGIN ═══ */
+#loginScreen {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #0a2035 0%, #050b12 70%);
+  z-index: 1000;
+}
+.login-box {
+  width: 420px; border: 1px solid var(--border-bright);
+  background: var(--bg-card); padding: 40px; position: relative;
+  animation: fadeIn 0.5s ease;
+}
+.login-box::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.login-logo { text-align: center; margin-bottom: 28px; }
+.login-logo h1 { font-size: 21px; font-weight: 700; color: var(--accent); letter-spacing: 3px; margin-top: 8px; }
+.login-logo p { font-size: 11px; color: var(--text-secondary); letter-spacing: 1.5px; margin-top: 4px; }
+.login-logo .ar-sub { font-family: var(--font-ar); font-size: 13px; color: var(--text-secondary); margin-top: 2px; letter-spacing: 0; }
+
+.login-top-bar { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+
+.login-role-tabs { display: flex; margin-bottom: 22px; border: 1px solid var(--border); }
+.login-role-tabs button {
+  flex: 1; padding: 10px; background: transparent;
+  color: var(--text-secondary); border: none; cursor: pointer;
+  font-size: 13px; transition: all 0.2s;
+}
+.login-role-tabs button.active { background: var(--accent); color: #000; font-weight: 700; }
+
+.login-field { margin-bottom: 15px; }
+.login-field label { display: block; font-size: 11px; letter-spacing: 1.5px; color: var(--text-secondary); margin-bottom: 5px; }
+[dir="rtl"] .login-field label { letter-spacing: 0; font-size: 13px; }
+.login-field input {
+  width: 100%; padding: 10px 14px;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  color: var(--text-primary); font-family: var(--font-mono); font-size: 14px;
+  outline: none; transition: border-color 0.2s;
+}
+.login-field input:focus { border-color: var(--accent); }
+.btn-login {
+  width: 100%; padding: 12px; background: var(--accent); color: #000;
+  border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; margin-top: 8px; letter-spacing: 1px;
+}
+[dir="rtl"] .btn-login { font-family: var(--font-ar); letter-spacing: 0; }
+.btn-login:hover { background: #00d4f8; box-shadow: 0 0 20px rgba(0,180,216,0.35); }
+.login-error { color: var(--red); font-size: 12px; text-align: center; margin-top: 10px; }
+.login-hint { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.9; }
+[dir="rtl"] .login-hint { font-family: var(--font-ar); font-size: 12px; }
+
+/* ═══ MAIN ═══ */
+#app { display: none; min-height: 100vh; }
+
+.topbar {
+  height: 56px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 18px;
+  justify-content: space-between; position: sticky; top: 0; z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.topbar-logo { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+[dir="rtl"] .topbar-logo { letter-spacing: 0; font-family: var(--font-ar); }
+.topbar-sub { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+[dir="rtl"] .topbar-sub { letter-spacing: 0; font-family: var(--font-ar); font-size: 12px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.user-badge {
+  display: flex; align-items: center; gap: 8px; padding: 5px 12px;
+  background: var(--bg-panel); border: 1px solid var(--border); font-size: 13px;
+}
+.role-tag { font-size: 10px; padding: 2px 7px; letter-spacing: 1px; }
+.role-admin { background: rgba(212,168,67,0.2); color: var(--gold); border: 1px solid var(--gold); }
+.role-gerant { background: rgba(0,180,216,0.15); color: var(--accent); border: 1px solid var(--accent); }
+.notif-btn {
+  position: relative; background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 6px 10px; cursor: pointer; font-size: 16px; transition: all 0.2s;
+}
+.notif-btn:hover { border-color: var(--accent); color: var(--accent); }
+.notif-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--red); color: #fff; font-size: 9px; font-family: var(--font-mono);
+  width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.btn-logout {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 6px 14px; cursor: pointer; font-size: 12px; transition: all 0.2s;
+}
+[dir="rtl"] .btn-logout { font-family: var(--font-ar); font-size: 13px; letter-spacing: 0; }
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+/* ═══ LAYOUT ═══ */
+.layout { display: flex; }
+.sidebar {
+  width: 225px; min-height: calc(100vh - 56px);
+  background: var(--bg-card); border-right: 1px solid var(--border);
+  padding: 20px 0; flex-shrink: 0; position: sticky; top: 56px;
+  height: calc(100vh - 56px); overflow-y: auto;
+}
+.nav-section { margin-bottom: 24px; }
+.nav-label { font-size: 10px; letter-spacing: 2px; color: var(--text-dim); padding: 0 20px; margin-bottom: 6px; text-transform: uppercase; }
+[dir="rtl"] .nav-label { letter-spacing: 0; font-size: 11px; text-align: right; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  color: var(--text-secondary); transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+[dir="rtl"] .nav-item { font-family: var(--font-ar); font-size: 14px; }
+.nav-item:hover { color: var(--text-primary); background: var(--bg-hover); }
+.nav-item.active { color: var(--accent); background: var(--accent-glow); border-left-color: var(--accent); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+
+/* ═══ MAIN CONTENT ═══ */
+.main-content { flex: 1; padding: 24px; overflow-y: auto; min-height: calc(100vh - 56px); }
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+[dir="rtl"] .page-title { letter-spacing: 0; font-family: var(--font-ar); font-size: 22px; }
+.page-title span { color: var(--accent); }
+.page-subtitle { font-size: 12px; color: var(--text-secondary); letter-spacing: 1px; margin-top: 2px; }
+[dir="rtl"] .page-subtitle { letter-spacing: 0; font-size: 13px; }
+
+/* ═══ STATS ═══ */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--bg-card); border: 1px solid var(--border); padding: 20px; position: relative; overflow: hidden; transition: border-color 0.2s; }
+.stat-card:hover { border-color: var(--border-bright); }
+.stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.stat-card.green::after { background: var(--green); }
+.stat-card.amber::after { background: var(--amber); }
+.stat-card.red::after { background: var(--red); }
+.stat-card.blue::after { background: var(--accent); }
+.stat-label { font-size: 11px; letter-spacing: 1.5px; color: var(--text-secondary); margin-bottom: 10px; }
+[dir="rtl"] .stat-label { letter-spacing: 0; font-family: var(--font-ar); font-size: 12px; text-align: right; }
+.stat-value { font-size: 36px; font-weight: 700; font-family: var(--font-mono); line-height: 1; }
+.stat-value.green { color: var(--green); }
+.stat-value.amber { color: var(--amber); }
+.stat-value.red { color: var(--red); }
+.stat-value.blue { color: var(--accent); }
+.stat-icon { position: absolute; right: 16px; top: 16px; font-size: 28px; opacity: 0.13; }
+
+/* ═══ GRID ═══ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+/* ═══ PANEL ═══ */
+.panel { background: var(--bg-card); border: 1px solid var(--border); margin-bottom: 20px; }
+.panel-header { padding: 13px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.panel-title { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; }
+[dir="rtl"] .panel-title { letter-spacing: 0; font-family: var(--font-ar); font-size: 14px; }
+.panel-body { padding: 20px; }
+
+/* ═══ STUDIO CARDS ═══ */
+.studio-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.studio-card {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  padding: 15px; cursor: pointer; transition: all 0.2s; position: relative;
+}
+.studio-card:hover { border-color: var(--border-bright); transform: translateY(-1px); }
+.studio-card.occupied { border-color: rgba(255,61,87,0.3); background: rgba(255,61,87,0.04); }
+.studio-card.available { border-color: rgba(0,230,118,0.2); }
+.studio-card.maintenance { border-color: rgba(255,171,0,0.3); background: rgba(255,171,0,0.04); }
+.studio-card.pending { border-color: rgba(0,180,216,0.3); background: rgba(0,180,216,0.04); }
+.studio-num { font-size: 22px; font-weight: 700; font-family: var(--font-mono); margin-bottom: 4px; }
+.studio-bloc { font-size: 11px; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 8px; }
+[dir="rtl"] .studio-bloc { text-align: right; }
+.studio-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 7px; }
+[dir="rtl"] .studio-status { font-family: var(--font-ar); font-size: 12px; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.status-available .status-dot { background: var(--green); }
+.status-occupied .status-dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.status-maintenance .status-dot { background: var(--amber); }
+.status-pending .status-dot { background: var(--accent); animation: pulse 1s infinite; }
+.status-available { color: var(--green); }
+.status-occupied { color: var(--red); }
+.status-maintenance { color: var(--amber); }
+.status-pending { color: var(--accent); }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.studio-visitor { font-size: 12px; color: var(--text-secondary); margin-top: 7px; }
+
+/* ═══ BLOC HEADER ═══ */
+.bloc-section { margin-bottom: 24px; }
+.bloc-title {
+  font-size: 13px; letter-spacing: 3px; color: var(--accent);
+  margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; text-transform: uppercase;
+}
+[dir="rtl"] .bloc-title { letter-spacing: 0; font-family: var(--font-ar); font-size: 14px; flex-direction: row-reverse; }
+
+/* ═══ TABLE ═══ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { padding: 10px 14px; text-align: left; font-size: 10px; letter-spacing: 1.5px; color: var(--text-secondary); border-bottom: 1px solid var(--border); background: var(--bg-panel); font-weight: 500; }
+[dir="rtl"] th { text-align: right; letter-spacing: 0; font-family: var(--font-ar); font-size: 12px; }
+[dir="rtl"] td { text-align: right; font-family: var(--font-ar); }
+td { padding: 10px 14px; border-bottom: 1px solid rgba(26,48,69,0.5); }
+tr:hover td { background: var(--bg-hover); }
+
+/* ═══ BADGES ═══ */
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 9px; letter-spacing: 0.5px; }
+[dir="rtl"] .badge { font-family: var(--font-ar); font-size: 12px; letter-spacing: 0; }
+.badge-green { background: rgba(0,230,118,0.1); color: var(--green); border: 1px solid rgba(0,230,118,0.2); }
+.badge-red { background: rgba(255,61,87,0.1); color: var(--red); border: 1px solid rgba(255,61,87,0.2); }
+.badge-amber { background: rgba(255,171,0,0.1); color: var(--amber); border: 1px solid rgba(255,171,0,0.2); }
+.badge-blue { background: rgba(0,180,216,0.1); color: var(--accent); border: 1px solid rgba(0,180,216,0.2); }
+.badge-gray { background: rgba(122,160,187,0.1); color: var(--text-secondary); border: 1px solid var(--border); }
+
+/* ═══ BUTTONS ═══ */
+.btn {
+  padding: 8px 18px; font-size: 13px; font-weight: 600; letter-spacing: 1px;
+  cursor: pointer; transition: all 0.2s; border: 1px solid;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+[dir="rtl"] .btn { font-family: var(--font-ar); letter-spacing: 0; font-size: 13px; }
+.btn-primary { background: var(--accent); color: #000; border-color: var(--accent); }
+.btn-primary:hover { background: #00d4f8; box-shadow: 0 0 14px rgba(0,180,216,0.3); }
+.btn-success { background: rgba(0,230,118,0.1); color: var(--green); border-color: rgba(0,230,118,0.3); }
+.btn-success:hover { background: rgba(0,230,118,0.2); }
+.btn-danger { background: rgba(255,61,87,0.1); color: var(--red); border-color: rgba(255,61,87,0.3); }
+.btn-danger:hover { background: rgba(255,61,87,0.2); }
+.btn-amber { background: rgba(255,171,0,0.1); color: var(--amber); border-color: rgba(255,171,0,0.3); }
+.btn-amber:hover { background: rgba(255,171,0,0.2); }
+.btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border); }
+.btn-ghost:hover { color: var(--text-primary); border-color: var(--border-bright); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ═══ FORMS ═══ */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 11px; letter-spacing: 1.5px; color: var(--text-secondary); margin-bottom: 6px; }
+[dir="rtl"] .form-label { text-align: right; font-family: var(--font-ar); letter-spacing: 0; font-size: 13px; }
+.form-control {
+  width: 100%; padding: 9px 13px; background: var(--bg-deep);
+  border: 1px solid var(--border); color: var(--text-primary);
+  font-family: var(--font-mono); font-size: 13px; outline: none; transition: border-color 0.2s;
+}
+[dir="rtl"] .form-control { text-align: right; direction: rtl; }
+.form-control:focus { border-color: var(--accent); }
+.form-control option { background: var(--bg-deep); }
+
+/* ═══ MODAL ═══ */
+.modal-overlay { position: fixed; inset: 0; background: rgba(5,11,18,0.87); display: none; align-items: center; justify-content: center; z-index: 500; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg-card); border: 1px solid var(--border-bright); width: 580px; max-width: 95vw; max-height: 90vh; overflow-y: auto; position: relative; animation: fadeIn 0.25s ease; }
+.modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; }
+[dir="rtl"] .modal-title { letter-spacing: 0; font-family: var(--font-ar); font-size: 16px; }
+.modal-close { background: transparent; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--red); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ═══ ALERTS ═══ */
+.alert-box { padding: 12px 16px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; font-size: 13px; border-left: 3px solid; }
+[dir="rtl"] .alert-box { font-family: var(--font-ar); font-size: 13px; }
+.alert-danger { background: rgba(255,61,87,0.08); border-color: var(--red); color: var(--red); }
+.alert-warning { background: rgba(255,171,0,0.08); border-color: var(--amber); color: var(--amber); }
+.alert-info { background: rgba(0,180,216,0.08); border-color: var(--accent); color: var(--accent); }
+
+/* ═══ VALIDATION CARDS ═══ */
+.validation-card { background: var(--bg-panel); border: 1px solid var(--border-bright); padding: 20px; margin-bottom: 14px; position: relative; border-left: 3px solid var(--accent); transition: all 0.2s; }
+.validation-card:hover { background: var(--bg-hover); }
+.vc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.vc-name { font-size: 16px; font-weight: 700; }
+[dir="rtl"] .vc-name { font-family: var(--font-ar); }
+.vc-studio { font-size: 12px; color: var(--accent); letter-spacing: 1px; margin-top: 2px; }
+.vc-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.vc-field { font-size: 11px; }
+.vc-field-label { color: var(--text-dim); letter-spacing: 1px; margin-bottom: 2px; }
+[dir="rtl"] .vc-field-label { letter-spacing: 0; font-family: var(--font-ar); font-size: 12px; }
+.vc-field-value { color: var(--text-primary); font-family: var(--font-mono); }
+.vc-actions { display: flex; gap: 10px; }
+
+/* ═══ TIMELINE ═══ */
+.timeline { padding-left: 20px; border-left: 1px solid var(--border); }
+.timeline-item { position: relative; padding: 0 0 20px 20px; }
+.timeline-item::before { content: ''; position: absolute; left: -5px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-deep); }
+.timeline-time { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 4px; }
+.timeline-text { font-size: 13px; }
+[dir="rtl"] .timeline-text { font-family: var(--font-ar); }
+.timeline-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ═══ SEARCH / FILTERS ═══ */
+.search-bar { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+.search-input { flex: 1; padding: 9px 14px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-family: var(--font-mono); font-size: 13px; outline: none; }
+[dir="rtl"] .search-input { text-align: right; }
+.search-input:focus { border-color: var(--accent); }
+.filter-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-btn { padding: 6px 14px; font-size: 12px; letter-spacing: 1px; cursor: pointer; background: transparent; border: 1px solid var(--border); color: var(--text-secondary); transition: all 0.2s; }
+[dir="rtl"] .filter-btn { font-family: var(--font-ar); letter-spacing: 0; font-size: 13px; }
+.filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state { text-align: center; padding: 45px 20px; color: var(--text-dim); }
+.empty-state .empty-icon { font-size: 38px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; letter-spacing: 1px; }
+[dir="rtl"] .empty-state p { letter-spacing: 0; font-family: var(--font-ar); font-size: 14px; }
+
+/* ═══ KEY BADGE ═══ */
+.key-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: rgba(212,168,67,0.1); border: 1px solid rgba(212,168,67,0.3); color: var(--gold); font-size: 12px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .studio-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .vc-info { grid-template-columns: 1fr 1fr; }
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-top-bar">
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLang('fr')" id="loginLangFr">FR</button>
+        <button class="lang-btn" onclick="setLang('ar')" id="loginLangAr">ع</button>
+      </div>
+    </div>
+    <div class="login-logo">
+      <div style="font-size:46px">🏠</div>
+      <h1>BaseVie Manager</h1>
+      <p id="loginSub1">CENTRALE DIESEL TABELBALA · SONELGAZ</p>
+      <p class="ar-sub" id="loginSub2">المركزية الكهربائية – تابلبالة</p>
+    </div>
+    <div class="login-role-tabs">
+      <button class="active" onclick="switchRole('admin')" id="tab-admin">⭐ ADMIN</button>
+      <button onclick="switchRole('gerant')" id="tab-gerant">👤 GÉRANT</button>
+    </div>
+    <div class="login-field">
+      <label id="lbl-user">IDENTIFIANT</label>
+      <input type="text" id="loginUser" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label id="lbl-pass">MOT DE PASSE</label>
+      <input type="password" id="loginPass">
+    </div>
+    <button class="btn-login" onclick="doLogin()" id="btn-login-text">CONNEXION →</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-hint" id="loginHint">
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-logo" id="tb-logo">🏠 BaseVie Manager</div>
+        <div class="topbar-sub" id="tb-sub">TABELBALA · SONELGAZ / SPE</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLang('fr')" id="appLangFr">FR</button>
+        <button class="lang-btn" onclick="setLang('ar')" id="appLangAr">ع</button>
+      </div>
+      <button class="notif-btn" onclick="showPage('validations')">
+        🔔<span class="notif-badge" id="notifCount">0</span>
+      </button>
+      <div class="user-badge">
+        <span id="topbarUser">—</span>
+        <span class="role-tag" id="topbarRole">—</span>
+      </div>
+      <button class="btn-logout" onclick="changerMotDePasse()" id="btn-pwd" title="Mot de passe">🔑</button>
+      <button class="btn-logout" onclick="doLogout()" id="btn-logout">DÉCONNECTER</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="nav-section">
+        <div class="nav-label" id="nav-lbl-nav">Navigation</div>
+        <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+          <span class="nav-icon">📊</span><span id="nav-t-dashboard">Tableau de bord</span>
+        </div>
+        <div class="nav-item" onclick="showPage('studios')" id="nav-studios">
+          <span class="nav-icon">🏢</span><span id="nav-t-studios">Studios</span>
+        </div>
+        <div class="nav-item" onclick="showPage('visiteurs')" id="nav-visiteurs">
+          <span class="nav-icon">👥</span><span id="nav-t-visiteurs">Visiteurs</span>
+        </div>
+        <div class="nav-item" onclick="showPage('validations')" id="nav-validations">
+          <span class="nav-icon">✅</span><span id="nav-t-validations">Validations</span>
+          <span class="nav-badge" id="navBadge" style="display:none"></span>
+        </div>
+        <div class="nav-item" onclick="showPage('historique')" id="nav-historique">
+          <span class="nav-icon">📁</span><span id="nav-t-historique">Historique</span>
+        </div>
+      </div>
+      <div class="nav-section" id="adminNav">
+        <div class="nav-label" id="nav-lbl-admin">Administration</div>
+        <div class="nav-item" onclick="showPage('gestion')" id="nav-gestion">
+          <span class="nav-icon">⚙️</span><span id="nav-t-gestion">Gestion studios</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="main-content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="dash-title">TABLEAU DE <span>BORD</span></div>
+            <div class="page-subtitle" id="dashDate">—</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modalAffectation')" id="btn-new-affect">+ NOUVELLE AFFECTATION</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card green">
+            <div class="stat-label" id="stat-lbl-dispo">STUDIOS DISPONIBLES</div>
+            <div class="stat-value green" id="statDispo">—</div>
+            <div class="stat-icon">✅</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label" id="stat-lbl-occup">STUDIOS OCCUPÉS</div>
+            <div class="stat-value red" id="statOccup">—</div>
+            <div class="stat-icon">🔑</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-label" id="stat-lbl-pend">EN ATTENTE VALID.</div>
+            <div class="stat-value amber" id="statPending">—</div>
+            <div class="stat-icon">⏳</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label" id="stat-lbl-maint">MAINTENANCE</div>
+            <div class="stat-value blue" id="statMaint">—</div>
+            <div class="stat-icon">🔧</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title" id="dash-alerts-title">🚨 ALERTES ACTIVES</div></div>
+            <div class="panel-body" id="dashAlerts"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title" id="dash-sejours-title">👥 SÉJOURS EN COURS</div>
+              <span id="sejoursCount" style="font-size:12px;color:var(--text-secondary)"></span>
+            </div>
+            <div class="panel-body" style="padding:0">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr>
+                    <th id="th-visiteur">VISITEUR</th>
+                    <th id="th-studio-h">STUDIO</th>
+                    <th id="th-depart">DÉPART</th>
+                  </tr></thead>
+                  <tbody id="dashVisiteurs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title" id="dash-map-title">🏢 CARTE DES STUDIOS</div></div>
+          <div class="panel-body"><div class="studio-grid" id="dashStudioGrid"></div></div>
+        </div>
+      </div>
+
+      <!-- ══ STUDIOS ══ -->
+      <div class="page" id="page-studios">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="studios-title">GESTION DES <span>STUDIOS</span></div>
+            <div class="page-subtitle" id="studios-sub">20 STUDIOS · 5 BLOCS (A–E)</div>
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="filterStudios('all',this)" id="f-all">TOUS</button>
+          <button class="filter-btn" onclick="filterStudios('available',this)" id="f-available">✅ DISPONIBLES</button>
+          <button class="filter-btn" onclick="filterStudios('occupied',this)" id="f-occupied">🔴 OCCUPÉS</button>
+          <button class="filter-btn" onclick="filterStudios('pending',this)" id="f-pending">⏳ EN ATTENTE</button>
+          <button class="filter-btn" onclick="filterStudios('maintenance',this)" id="f-maintenance">🔧 MAINTENANCE</button>
+        </div>
+        <div id="studiosByBloc"></div>
+      </div>
+
+      <!-- ══ VISITEURS ══ -->
+      <div class="page" id="page-visiteurs">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="visiteurs-title">GESTION DES <span>VISITEURS</span></div>
+            <div class="page-subtitle" id="visiteurs-sub">ENREGISTREMENT ET SUIVI</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modalAffectation')" id="btn-new-affect2">+ NOUVELLE AFFECTATION</button>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" id="searchVisiteur" oninput="renderVisiteurs()">
+          <select class="form-control" style="width:170px" id="filterStatutVisiteur" onchange="renderVisiteurs()">
+            <option value="all" id="fv-all">TOUS STATUTS</option>
+            <option value="active" id="fv-active">EN COURS</option>
+            <option value="pending" id="fv-pend">EN ATTENTE</option>
+            <option value="expired" id="fv-exp">EXPIRÉ</option>
+            <option value="departed" id="fv-dep">PARTI</option>
+          </select>
+        </div>
+        <div class="panel">
+          <div class="panel-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th id="th-nom">NOM PRÉNOM</th>
+                  <th id="th-ordre">N° ORDRE</th>
+                  <th id="th-tel">TÉL</th>
+                  <th id="th-studio-v">STUDIO</th>
+                  <th id="th-entree">ENTRÉE</th>
+                  <th id="th-sortie">SORTIE</th>
+                  <th id="th-duree">DURÉE</th>
+                  <th id="th-statut">STATUT</th>
+                  <th id="th-actions">ACTIONS</th>
+                </tr></thead>
+                <tbody id="visiteurTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ VALIDATIONS ══ -->
+      <div class="page" id="page-validations">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="valid-title">FILE DE <span>VALIDATION</span></div>
+            <div class="page-subtitle" id="valid-sub">DEMANDES EN ATTENTE D'APPROBATION</div>
+          </div>
+        </div>
+        <div id="validationsList"></div>
+      </div>
+
+      <!-- ══ HISTORIQUE ══ -->
+      <div class="page" id="page-historique">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="hist-title">HISTORIQUE <span>COMPLET</span></div>
+            <div class="page-subtitle" id="hist-sub">TRAÇABILITÉ DES OPÉRATIONS</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="exportHistorique()" id="btn-export">📄 EXPORTER</button>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" id="searchHistorique" oninput="renderHistorique()">
+          <input type="date" class="form-control" style="width:160px" id="filterDateHist" onchange="renderHistorique()">
+        </div>
+        <div class="panel">
+          <div class="panel-body">
+            <div class="timeline" id="historiqueList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ GESTION ADMIN ══ -->
+      <div class="page" id="page-gestion">
+        <div class="page-header">
+          <div>
+            <div class="page-title" id="gest-title">ADMIN <span>STUDIOS</span></div>
+            <div class="page-subtitle" id="gest-sub">MODIFICATION DES STATUTS</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title" id="gest-panel-title">ÉTAT DES STUDIOS</div></div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th id="gth-studio">STUDIO</th>
+                  <th id="gth-bloc">BLOC</th>
+                  <th id="gth-statut">STATUT</th>
+                  <th id="gth-occupant">OCCUPANT</th>
+                  <th id="gth-actions">ACTIONS</th>
+                </tr></thead>
+                <tbody id="gestionTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Modal: Affectation -->
+<div class="modal-overlay" id="modalAffectation">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-affect-title">📋 NOUVELLE DEMANDE D'AFFECTATION</div>
+      <button class="modal-close" onclick="closeModal('modalAffectation')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="lbl-fnom">NOM *</label>
+          <input class="form-control" id="fNom">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-fprenom">PRÉNOM *</label>
+          <input class="form-control" id="fPrenom">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="lbl-fordre">N° ORDRE / MISSION *</label>
+          <input class="form-control" id="fOrdre" placeholder="ex: ORD-2025-001">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-ftel">TÉLÉPHONE</label>
+          <input class="form-control" id="fTel" placeholder="07XXXXXXXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="lbl-fduree">DURÉE DU SÉJOUR (JOURS) *</label>
+          <input class="form-control" id="fDuree" type="number" min="1" max="365">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-fentree">DATE D'ENTRÉE</label>
+          <input class="form-control" id="fEntree" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl-fstudio">STUDIO DISPONIBLE *</label>
+        <select class="form-control" id="fStudio"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl-fsortie">DATE DE SORTIE (AUTO)</label>
+        <input class="form-control" id="fSortie" readonly style="color:var(--accent)">
+      </div>
+      <div class="alert-box alert-info" id="modal-affect-note" style="font-size:12px">
+        ℹ️ Cette demande sera soumise à la validation de l'administrateur avant prise d'effet.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAffectation')" id="btn-cancel-affect">ANNULER</button>
+      <button class="btn btn-primary" onclick="soumettreAffectation()" id="btn-submit-affect">SOUMETTRE →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Studio Detail -->
+<div class="modal-overlay" id="modalStudio">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalStudioTitle">STUDIO</div>
+      <button class="modal-close" onclick="closeModal('modalStudio')">✕</button>
+    </div>
+    <div class="modal-body" id="modalStudioBody"></div>
+    <div class="modal-footer" id="modalStudioFooter"></div>
+  </div>
+</div>
+
+<!-- Modal: Départ -->
+<div class="modal-overlay" id="modalDepart">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <div class="modal-title" id="depart-modal-title">🚪 ENREGISTRER LE DÉPART</div>
+      <button class="modal-close" onclick="closeModal('modalDepart')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="departInfo"></div>
+      <div class="alert-box alert-warning" id="depart-warning">⚠️ Cette action est irréversible. Le studio sera remis disponible.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalDepart')" id="btn-cancel-depart">ANNULER</button>
+      <button class="btn btn-danger" onclick="confirmerDepart()" id="btn-confirm-depart">CONFIRMER LE DÉPART</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:none">
+  <div id="toastMsg" style="padding:12px 20px;background:var(--bg-card);border:1px solid var(--border-bright);font-size:13px;min-width:260px;border-left:3px solid var(--accent)"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ════════════════════════════════════════════════
+//   I18N – TRANSLATIONS
+// ════════════════════════════════════════════════
+const T = {
+  fr: {
+    // Login
+    'loginSub1': 'CENTRALE DIESEL TABELBALA · SONELGAZ',
+    'loginSub2': 'المركزية الكهربائية – تابلبالة',
+    'tab-admin': '⭐ ADMIN', 'tab-gerant': '👤 GÉRANT',
+    'lbl-user': 'IDENTIFIANT', 'lbl-pass': 'MOT DE PASSE',
+    'btn-login-text': 'CONNEXION →',
+    'loginHint': 'Données partagées en ligne · alertes Telegram',
+    'loginError-bad': '⚠ Identifiant ou mot de passe incorrect',
+    // Topbar
+    'tb-logo': '🏠 BaseVie Manager', 'tb-sub': 'TABELBALA · SONELGAZ / SPE',
+    'btn-logout': 'DÉCONNECTER',
+    // Nav
+    'nav-lbl-nav': 'Navigation', 'nav-lbl-admin': 'Administration',
+    'nav-t-dashboard': 'Tableau de bord', 'nav-t-studios': 'Studios',
+    'nav-t-visiteurs': 'Visiteurs', 'nav-t-validations': 'Validations',
+    'nav-t-historique': 'Historique', 'nav-t-gestion': 'Gestion studios',
+    // Dashboard
+    'dash-title-html': 'TABLEAU DE <span>BORD</span>',
+    'btn-new-affect': '+ NOUVELLE AFFECTATION', 'btn-new-affect2': '+ NOUVELLE AFFECTATION',
+    'stat-lbl-dispo': 'STUDIOS DISPONIBLES', 'stat-lbl-occup': 'STUDIOS OCCUPÉS',
+    'stat-lbl-pend': 'EN ATTENTE VALID.', 'stat-lbl-maint': 'MAINTENANCE',
+    'dash-alerts-title': '🚨 ALERTES ACTIVES', 'dash-sejours-title': '👥 SÉJOURS EN COURS',
+    'dash-map-title': '🏢 CARTE DES STUDIOS',
+    'th-visiteur': 'VISITEUR', 'th-studio-h': 'STUDIO', 'th-depart': 'DÉPART',
+    // Studios
+    'studios-title-html': 'GESTION DES <span>STUDIOS</span>', 'studios-sub': '20 STUDIOS · 5 BLOCS (A–E)',
+    'f-all': 'TOUS', 'f-available': '✅ DISPONIBLES', 'f-occupied': '🔴 OCCUPÉS',
+    'f-pending': '⏳ EN ATTENTE', 'f-maintenance': '🔧 MAINTENANCE',
+    // Visiteurs
+    'visiteurs-title-html': 'GESTION DES <span>VISITEURS</span>', 'visiteurs-sub': 'ENREGISTREMENT ET SUIVI',
+    'search-visiteur-ph': '🔍  Rechercher par nom, prénom, N° ordre...',
+    'fv-all': 'TOUS STATUTS', 'fv-active': 'EN COURS', 'fv-pend': 'EN ATTENTE', 'fv-exp': 'EXPIRÉ', 'fv-dep': 'PARTI',
+    'th-nom': 'NOM PRÉNOM', 'th-ordre': 'N° ORDRE', 'th-tel': 'TÉL',
+    'th-studio-v': 'STUDIO', 'th-entree': 'ENTRÉE', 'th-sortie': 'SORTIE',
+    'th-duree': 'DURÉE', 'th-statut': 'STATUT', 'th-actions': 'ACTIONS',
+    // Validations
+    'valid-title-html': 'FILE DE <span>VALIDATION</span>', 'valid-sub': "DEMANDES EN ATTENTE D'APPROBATION",
+    // Historique
+    'hist-title-html': 'HISTORIQUE <span>COMPLET</span>', 'hist-sub': 'TRAÇABILITÉ DES OPÉRATIONS',
+    'btn-export': '📄 EXPORTER', 'search-hist-ph': '🔍  Rechercher...',
+    // Gestion
+    'gest-title-html': 'ADMIN <span>STUDIOS</span>', 'gest-sub': 'MODIFICATION DES STATUTS',
+    'gest-panel-title': 'ÉTAT DES STUDIOS',
+    'gth-studio': 'STUDIO', 'gth-bloc': 'BLOC', 'gth-statut': 'STATUT',
+    'gth-occupant': 'OCCUPANT', 'gth-actions': 'ACTIONS',
+    // Modal Affectation
+    'modal-affect-title': '📋 NOUVELLE DEMANDE D\'AFFECTATION',
+    'lbl-fnom': 'NOM *', 'lbl-fprenom': 'PRÉNOM *', 'lbl-fordre': 'N° ORDRE / MISSION *',
+    'lbl-ftel': 'TÉLÉPHONE', 'lbl-fduree': 'DURÉE DU SÉJOUR (JOURS) *',
+    'lbl-fentree': 'DATE D\'ENTRÉE', 'lbl-fstudio': 'STUDIO DISPONIBLE *',
+    'lbl-fsortie': 'DATE DE SORTIE (AUTO)',
+    'modal-affect-note': 'ℹ️ Cette demande sera soumise à la validation de l\'administrateur avant prise d\'effet.',
+    'btn-cancel-affect': 'ANNULER', 'btn-submit-affect': 'SOUMETTRE →',
+    'fstudio-placeholder': '— Sélectionner un studio —',
+    // Modal Départ
+    'depart-modal-title': '🚪 ENREGISTRER LE DÉPART',
+    'depart-warning': '⚠️ Cette action est irréversible. Le studio sera remis disponible.',
+    'btn-cancel-depart': 'ANNULER', 'btn-confirm-depart': 'CONFIRMER LE DÉPART',
+    'depart-sortie-label': 'Sortie prévue:',
+    // Status labels
+    'st-available': 'DISPONIBLE', 'st-occupied': 'OCCUPÉ', 'st-maintenance': 'MAINTENANCE', 'st-pending': 'EN ATTENTE',
+    'st-active': 'EN COURS', 'st-expired': 'EXPIRÉ', 'st-departed': 'PARTI',
+    // Misc
+    'role-admin': 'ADMIN', 'role-gerant': 'GÉRANT',
+    'no-alert': 'AUCUNE ALERTE', 'no-visits': 'Aucun séjour en cours',
+    'no-valid': 'AUCUNE DEMANDE EN ATTENTE', 'no-hist': 'AUCUN HISTORIQUE',
+    'sejour-count': 'séjour(s)',
+    'bloc-dispo': 'disponible(s)',
+    'btn-affecter': 'AFFECTER CE STUDIO', 'btn-maint': '🔧 METTRE EN MAINTENANCE',
+    'btn-dispo': '✅ REMETTRE DISPONIBLE', 'btn-depart-tb': '🚪 ENREGISTRER DÉPART',
+    'btn-maint-sm': '🔧 MAINTENANCE', 'btn-dispo-sm': '✅ DISPONIBLE', 'btn-force-depart': '🚨 FORCER DÉPART',
+    'close': 'FERMER', 'cancel': 'ANNULER',
+    'only-admin-val': "⚠️ Seul l'administrateur peut valider cette demande.",
+    'btn-valider': '✅ VALIDER', 'btn-refuser': '❌ REFUSER',
+    'vc-no-ordre': 'N° ORDRE', 'vc-telephone': 'TÉLÉPHONE', 'vc-duree': 'DURÉE',
+    'vc-entree': 'ENTRÉE', 'vc-sortie': 'SORTIE', 'vc-soumis': 'SOUMIS PAR',
+    'vc-dure-unit': 'jour(s)',
+    'occupant': 'OCCUPANT ACTUEL', 'key-issued': '🔑 REMISE', 'key-not': 'NON REMISE',
+    'dmd-en-attente': '⏳ Demande en attente de validation pour:',
+    // Toasts
+    'toast-submit': '✅ Demande soumise. En attente de validation admin.',
+    'toast-validated': '✅ Affectation validée. Clé remise au visiteur.',
+    'toast-refused': '❌ Demande refusée. Studio remis disponible.',
+    'toast-depart': '🚪 Départ enregistré. Studio remis disponible.',
+    'toast-maint': '✅ Statut studio mis à jour',
+    'toast-export': '📄 Historique exporté',
+    'toast-fill': '⚠️ Veuillez remplir tous les champs obligatoires',
+    // Alert messages
+    'alert-expired': 'Séjour expiré (Studio', 'alert-sortie-prev': 'Sortie prévue:',
+    'alert-today': "DÉPART AUJOURD'HUI", 'alert-demain': 'Départ demain',
+    'alert-pending-dm': 'Demande en attente:',
+    // Hist export header
+    'hist-export-title': 'HISTORIQUE BASEVIE MANAGER – TABELBALA',
+    // Date locale
+    'locale': 'fr-FR',
+  },
+  ar: {
+    'loginSub1': 'المركزية الديزلية – تابلبالة · سونلغاز',
+    'loginSub2': 'CENTRALE DIESEL TABELBALA · SONELGAZ',
+    'tab-admin': '⭐ مدير', 'tab-gerant': '👤 مسؤول',
+    'lbl-user': 'المعرّف', 'lbl-pass': 'كلمة المرور',
+    'btn-login-text': 'دخول ←',
+    'loginHint': 'بيانات مشتركة عبر الإنترنت · تنبيهات تيليغرام',
+    'loginError-bad': '⚠ المعرّف أو كلمة المرور غير صحيحة',
+    'tb-logo': '🏠 BaseVie Manager', 'tb-sub': 'تابلبالة · سونلغاز / SPE',
+    'btn-logout': 'تسجيل الخروج',
+    'nav-lbl-nav': 'التنقل', 'nav-lbl-admin': 'الإدارة',
+    'nav-t-dashboard': 'لوحة القيادة', 'nav-t-studios': 'الاستوديوهات',
+    'nav-t-visiteurs': 'الزوار', 'nav-t-validations': 'التحققات',
+    'nav-t-historique': 'السجل', 'nav-t-gestion': 'إدارة الاستوديوهات',
+    'dash-title-html': 'لوحة <span>القيادة</span>',
+    'btn-new-affect': '+ إسناد جديد', 'btn-new-affect2': '+ إسناد جديد',
+    'stat-lbl-dispo': 'استوديوهات متاحة', 'stat-lbl-occup': 'استوديوهات مشغولة',
+    'stat-lbl-pend': 'بانتظار التحقق', 'stat-lbl-maint': 'في الصيانة',
+    'dash-alerts-title': '🚨 التنبيهات النشطة', 'dash-sejours-title': '👥 الإقامات الجارية',
+    'dash-map-title': '🏢 خريطة الاستوديوهات',
+    'th-visiteur': 'الزائر', 'th-studio-h': 'الاستوديو', 'th-depart': 'المغادرة',
+    'studios-title-html': 'إدارة <span>الاستوديوهات</span>', 'studios-sub': '20 استوديو · 5 أجنحة (A–E)',
+    'f-all': 'الكل', 'f-available': '✅ متاح', 'f-occupied': '🔴 مشغول',
+    'f-pending': '⏳ قيد الانتظار', 'f-maintenance': '🔧 صيانة',
+    'visiteurs-title-html': 'إدارة <span>الزوار</span>', 'visiteurs-sub': 'التسجيل والمتابعة',
+    'search-visiteur-ph': '🔍  البحث بالاسم أو رقم الأمر...',
+    'fv-all': 'كل الحالات', 'fv-active': 'جارية', 'fv-pend': 'قيد الانتظار', 'fv-exp': 'منتهية', 'fv-dep': 'مغادر',
+    'th-nom': 'الاسم الكامل', 'th-ordre': 'رقم الأمر', 'th-tel': 'الهاتف',
+    'th-studio-v': 'الاستوديو', 'th-entree': 'الدخول', 'th-sortie': 'الخروج',
+    'th-duree': 'المدة', 'th-statut': 'الحالة', 'th-actions': 'الإجراءات',
+    'valid-title-html': 'قائمة <span>التحقق</span>', 'valid-sub': 'الطلبات المنتظرة للموافقة',
+    'hist-title-html': 'السجل <span>الكامل</span>', 'hist-sub': 'تتبع العمليات',
+    'btn-export': '📄 تصدير', 'search-hist-ph': '🔍  البحث...',
+    'gest-title-html': 'إدارة <span>الاستوديوهات</span>', 'gest-sub': 'تعديل الحالات',
+    'gest-panel-title': 'حالة الاستوديوهات',
+    'gth-studio': 'الاستوديو', 'gth-bloc': 'الجناح', 'gth-statut': 'الحالة',
+    'gth-occupant': 'الساكن', 'gth-actions': 'الإجراءات',
+    'modal-affect-title': '📋 طلب إسناد جديد',
+    'lbl-fnom': 'اللقب *', 'lbl-fprenom': 'الاسم *', 'lbl-fordre': 'رقم الأمر / المهمة *',
+    'lbl-ftel': 'رقم الهاتف', 'lbl-fduree': 'مدة الإقامة (أيام) *',
+    'lbl-fentree': 'تاريخ الدخول', 'lbl-fstudio': 'الاستوديو المتاح *',
+    'lbl-fsortie': 'تاريخ الخروج (تلقائي)',
+    'modal-affect-note': 'ℹ️ سيُرسل هذا الطلب إلى المدير للموافقة قبل التفعيل.',
+    'btn-cancel-affect': 'إلغاء', 'btn-submit-affect': 'إرسال الطلب ←',
+    'fstudio-placeholder': '— اختر استوديو —',
+    'depart-modal-title': '🚪 تسجيل المغادرة',
+    'depart-warning': '⚠️ هذا الإجراء لا يمكن التراجع عنه. سيصبح الاستوديو متاحاً.',
+    'btn-cancel-depart': 'إلغاء', 'btn-confirm-depart': 'تأكيد المغادرة',
+    'depart-sortie-label': 'الخروج المتوقع:',
+    'st-available': 'متاح', 'st-occupied': 'مشغول', 'st-maintenance': 'صيانة', 'st-pending': 'قيد الانتظار',
+    'st-active': 'جارية', 'st-expired': 'منتهية', 'st-departed': 'مغادر',
+    'role-admin': 'مدير', 'role-gerant': 'مسؤول',
+    'no-alert': 'لا توجد تنبيهات', 'no-visits': 'لا توجد إقامات جارية',
+    'no-valid': 'لا توجد طلبات معلقة', 'no-hist': 'لا يوجد سجل',
+    'sejour-count': 'إقامة/إقامات',
+    'bloc-dispo': 'متاح/ة',
+    'btn-affecter': 'إسناد هذا الاستوديو', 'btn-maint': '🔧 وضع في الصيانة',
+    'btn-dispo': '✅ إعادة للتوفر', 'btn-depart-tb': '🚪 تسجيل المغادرة',
+    'btn-maint-sm': '🔧 صيانة', 'btn-dispo-sm': '✅ متاح', 'btn-force-depart': '🚨 إجبار المغادرة',
+    'close': 'إغلاق', 'cancel': 'إلغاء',
+    'only-admin-val': '⚠️ فقط المدير يمكنه التحقق من هذا الطلب.',
+    'btn-valider': '✅ موافقة', 'btn-refuser': '❌ رفض',
+    'vc-no-ordre': 'رقم الأمر', 'vc-telephone': 'الهاتف', 'vc-duree': 'المدة',
+    'vc-entree': 'الدخول', 'vc-sortie': 'الخروج', 'vc-soumis': 'قدّمه',
+    'vc-dure-unit': 'يوم/أيام',
+    'occupant': 'الساكن الحالي', 'key-issued': '🔑 سُلِّم', 'key-not': 'لم يُسلَّم',
+    'dmd-en-attente': '⏳ طلب قيد الانتظار للتحقق:',
+    'toast-submit': '✅ تم إرسال الطلب. بانتظار موافقة المدير.',
+    'toast-validated': '✅ تم التحقق. تم تسليم المفتاح.',
+    'toast-refused': '❌ تم رفض الطلب. الاستوديو أصبح متاحاً.',
+    'toast-depart': '🚪 تم تسجيل المغادرة. الاستوديو أصبح متاحاً.',
+    'toast-maint': '✅ تم تحديث حالة الاستوديو',
+    'toast-export': '📄 تم تصدير السجل',
+    'toast-fill': '⚠️ يرجى ملء جميع الحقول الإلزامية',
+    'alert-expired': 'انتهت الإقامة (استوديو', 'alert-sortie-prev': 'الخروج المتوقع:',
+    'alert-today': 'المغادرة اليوم', 'alert-demain': 'المغادرة غداً',
+    'alert-pending-dm': 'طلب قيد الانتظار:',
+    'hist-export-title': 'سجل BaseVie Manager – تابلبالة',
+    'locale': 'ar-DZ',
+  }
+};
+
+let lang = 'fr';
+
+function t(key) { return T[lang][key] || T['fr'][key] || key; }
+
+function setLang(l) {
+  lang = l;
+  const html = document.getElementById('htmlRoot');
+  html.setAttribute('lang', l === 'ar' ? 'ar' : 'fr');
+  html.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+
+  // Login lang buttons
+  document.getElementById('loginLangFr')?.classList.toggle('active', l === 'fr');
+  document.getElementById('loginLangAr')?.classList.toggle('active', l === 'ar');
+  document.getElementById('appLangFr')?.classList.toggle('active', l === 'fr');
+  document.getElementById('appLangAr')?.classList.toggle('active', l === 'ar');
+
+  // Toast direction
+  const toast = document.getElementById('toast');
+  toast.style.right = l === 'ar' ? 'auto' : '24px';
+  toast.style.left = l === 'ar' ? '24px' : 'auto';
+
+  applyTranslations();
+  if (currentUser) refreshAll();
+}
+
+// Text/innerHTML for specific ids
+const htmlIds = [
+  'dash-title','studios-title','visiteurs-title','valid-title','hist-title','gest-title'
+];
+
+function applyTranslations() {
+  const ids = Object.keys(T.fr);
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const val = t(id);
+    if (id.endsWith('-title-html') || ['dash-title','studios-title','visiteurs-title','valid-title','hist-title','gest-title'].includes(id)) {
+      continue; // handled separately
+    }
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      if (id.startsWith('search-') || id.endsWith('-ph')) el.placeholder = val;
+      else el.value = val;
+    } else if (el.tagName === 'OPTION') {
+      el.textContent = val;
+    } else {
+      el.innerHTML = val;
+    }
+  }
+  // Page titles with span
+  const titleMap = {
+    'dash-title': 'dash-title-html',
+    'studios-title': 'studios-title-html',
+    'visiteurs-title': 'visiteurs-title-html',
+    'valid-title': 'valid-title-html',
+    'hist-title': 'hist-title-html',
+    'gest-title': 'gest-title-html',
+  };
+  for (const [elId, key] of Object.entries(titleMap)) {
+    const el = document.getElementById(elId);
+    if (el) el.innerHTML = t(key);
+  }
+  // Placeholders
+  const sv = document.getElementById('searchVisiteur');
+  if (sv) sv.placeholder = t('search-visiteur-ph');
+  const sh = document.getElementById('searchHistorique');
+  if (sh) sh.placeholder = t('search-hist-ph');
+}
+
+// ════════════════════════════════════════════════
+//   DATA
+// ════════════════════════════════════════════════
+const SUPABASE_URL = 'https://djgzhgfmbhhhrpgnzrgw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_nXPda0lHpOamEf4LJQlYgw_LfEtD7NH';
+const EMAIL_DOMAIN = '@basevie.app';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BLOCS = ['A','B','C','D','E'];
+let studios = [], visiteurs = [], demandes = [], historique = [];
+
+function esc(s) { return s == null ? s : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escRow(r) { const o = {}; for (const k in r) o[k] = typeof r[k] === 'string' ? esc(r[k]) : r[k]; return o; }
+
+async function loadData() {
+  const [s, v, d, hi] = await Promise.all([
+    sb.from('studios').select('*').order('numero'),
+    sb.from('visiteurs').select('*').order('created_at', { ascending: false }),
+    sb.from('demandes').select('*').order('created_at'),
+    sb.from('historique').select('*').order('date', { ascending: false }).limit(1000)
+  ]);
+  const err = s.error || v.error || d.error || hi.error;
+  if (err) { showToast('⚠ ' + err.message, 'red'); return; }
+  studios = s.data.map(x => ({ id:x.id, numero:x.numero, bloc:x.bloc, status:x.status, visitorId:x.visitor_id }));
+  visiteurs = v.data.map(escRow).map(x => ({ id:x.id, nom:x.nom, prenom:x.prenom, ordre:x.ordre, tel:x.tel, duree:x.duree, entree:x.entree, sortie:x.sortie, studioId:x.studio_id, status:x.status, keyIssued:x.key_issued, validatedBy:x.validated_by, createdBy:x.created_by, createdAt:x.created_at }));
+  demandes = d.data.map(escRow).map(x => ({ id:x.id, nom:x.nom, prenom:x.prenom, ordre:x.ordre, tel:x.tel, duree:x.duree, entree:x.entree, sortie:x.sortie, studioId:x.studio_id, createdBy:x.created_by, createdAt:x.created_at }));
+  historique = hi.data.map(escRow).map(x => ({ id:x.id, date:x.date, type:x.type, text:x.text, by:x.by }));
+}
+
+function currentPageName() {
+  const p = document.querySelector('.page.active');
+  return p ? p.id.replace('page-', '') : 'dashboard';
+}
+async function reloadAndRender() {
+  await loadData();
+  refreshAll();
+  const renders = { dashboard: renderDashboard, studios: renderStudios, visiteurs: renderVisiteurs, validations: renderValidations, historique: renderHistorique, gestion: renderGestion };
+  renders[currentPageName()]?.();
+}
+let reloadTimer = null;
+function scheduleReload() { clearTimeout(reloadTimer); reloadTimer = setTimeout(reloadAndRender, 400); }
+let channel = null;
+function subscribeRealtime() {
+  if (channel) return;
+  channel = sb.channel('basevie');
+  ['studios','visiteurs','demandes','historique'].forEach(tb =>
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: tb }, scheduleReload));
+  channel.subscribe();
+}
+async function rpc(name, args) {
+  const { data, error } = await sb.rpc(name, args);
+  if (error) { showToast('⚠ ' + error.message, 'red'); throw error; }
+  return data;
+}
+
+let currentUser = null;
+let departVisitorId = null;
+let visiteurCounter = visiteurs.length;
+let demandeCounter = 1;
+
+// ════════════════════════════════════════════════
+//   AUTH
+// ════════════════════════════════════════════════
+let selectedLoginRole = 'admin';
+
+function switchRole(role) {
+  selectedLoginRole = role;
+  document.getElementById('tab-admin').classList.toggle('active', role === 'admin');
+  document.getElementById('tab-gerant').classList.toggle('active', role === 'gerant');
+  document.getElementById('loginUser').value = role === 'admin' ? 'brahmi.nadir' : 'bagga.abdelhak';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginPass').focus();
+}
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const p = document.getElementById('loginPass').value;
+  document.getElementById('loginError').innerHTML = '';
+  const email = u.includes('@') ? u : u + EMAIL_DOMAIN;
+  const { error } = await sb.auth.signInWithPassword({ email, password: p });
+  if (error) { document.getElementById('loginError').innerHTML = t('loginError-bad'); return; }
+  await enterApp();
+}
+
+async function enterApp() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  const { data: prof, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
+  if (error || !prof) { document.getElementById('loginError').innerHTML = t('loginError-bad'); await sb.auth.signOut(); return; }
+  currentUser = { id: prof.id, nom: prof.nom, login: prof.login, role: prof.role };
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('topbarUser').textContent = currentUser.nom;
+  document.getElementById('topbarRole').textContent = t('role-' + currentUser.role);
+  document.getElementById('topbarRole').className = 'role-tag role-' + currentUser.role;
+  document.getElementById('adminNav').style.display = currentUser.role === 'admin' ? 'block' : 'none';
+  document.getElementById('dashDate').textContent = new Date().toLocaleDateString(t('locale'), {weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+  document.getElementById('fEntree').value = new Date().toISOString().split('T')[0];
+  applyTranslations();
+  await loadData();
+  refreshAll();
+  showPage('dashboard');
+  subscribeRealtime();
+}
+
+async function doLogout() {
+  if (channel) { sb.removeChannel(channel); channel = null; }
+  await sb.auth.signOut();
+  currentUser = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+async function changerMotDePasse() {
+  const p1 = prompt(lang === 'ar' ? 'كلمة المرور الجديدة (8 أحرف على الأقل)' : 'Nouveau mot de passe (8 caractères minimum)');
+  if (!p1) return;
+  if (p1.length < 8) { showToast(lang === 'ar' ? '⚠ 8 أحرف على الأقل' : '⚠ 8 caractères minimum', 'amber'); return; }
+  const p2 = prompt(lang === 'ar' ? 'أعد كتابة كلمة المرور' : 'Confirmez le mot de passe');
+  if (p1 !== p2) { showToast(lang === 'ar' ? '⚠ كلمتا المرور غير متطابقتين' : '⚠ Les mots de passe ne correspondent pas', 'amber'); return; }
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if (error) { showToast('⚠ ' + error.message, 'red'); return; }
+  showToast(lang === 'ar' ? '✓ تم تغيير كلمة المرور' : '✓ Mot de passe modifié', 'green');
+}
+
+// ════════════════════════════════════════════════
+//   NAVIGATION
+// ════════════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name)?.classList.add('active');
+  const renders = { dashboard: renderDashboard, studios: renderStudios, visiteurs: renderVisiteurs, validations: renderValidations, historique: renderHistorique, gestion: renderGestion };
+  renders[name]?.();
+}
+
+// ════════════════════════════════════════════════
+//   REFRESH
+// ════════════════════════════════════════════════
+function refreshAll() {
+  checkExpiry(); updateStats(); updateNotifBadge();
+}
+function checkExpiry() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  visiteurs.forEach(v => {
+    if (v.status === 'active') { const s = new Date(v.sortie); s.setHours(0,0,0,0); if (s < today) v.status = 'expired'; }
+  });
+}
+function updateStats() {
+  document.getElementById('statDispo').textContent = studios.filter(s => s.status === 'available').length;
+  document.getElementById('statOccup').textContent = studios.filter(s => s.status === 'occupied').length;
+  document.getElementById('statPending').textContent = studios.filter(s => s.status === 'pending').length;
+  document.getElementById('statMaint').textContent = studios.filter(s => s.status === 'maintenance').length;
+}
+function updateNotifBadge() {
+  const n = demandes.length;
+  document.getElementById('notifCount').textContent = n;
+  const nb = document.getElementById('navBadge');
+  nb.textContent = n; nb.style.display = n > 0 ? 'inline' : 'none';
+}
+
+// ════════════════════════════════════════════════
+//   DASHBOARD
+// ════════════════════════════════════════════════
+function renderDashboard() {
+  refreshAll();
+  // Alerts
+  const today = new Date(); today.setHours(0,0,0,0);
+  const alerts = [];
+  visiteurs.forEach(v => {
+    const sortie = new Date(v.sortie); sortie.setHours(0,0,0,0);
+    const diff = Math.round((sortie - today) / 86400000);
+    if (v.status === 'expired')
+      alerts.push(`<div class="alert-box alert-danger">🚨 <strong>${v.nom} ${v.prenom}</strong> — ${t('alert-expired')} ${v.studioId}) — ${t('alert-sortie-prev')} ${fmtDate(v.sortie)}</div>`);
+    else if (v.status === 'active' && diff <= 1 && diff >= 0)
+      alerts.push(`<div class="alert-box alert-warning">⚠️ <strong>${v.nom} ${v.prenom}</strong> — ${diff === 0 ? t('alert-today') : t('alert-demain')} (${v.studioId})</div>`);
+  });
+  demandes.forEach(d => alerts.push(`<div class="alert-box alert-info">🔔 ${t('alert-pending-dm')} <strong>${d.nom} ${d.prenom}</strong> → ${d.studioId}</div>`));
+  document.getElementById('dashAlerts').innerHTML = alerts.length
+    ? alerts.join('')
+    : `<div class="empty-state"><div class="empty-icon">✅</div><p>${t('no-alert')}</p></div>`;
+
+  // Séjours
+  const active = visiteurs.filter(v => ['active','expired'].includes(v.status));
+  document.getElementById('sejoursCount').textContent = active.length + ' ' + t('sejour-count');
+  const tbody = document.getElementById('dashVisiteurs');
+  tbody.innerHTML = active.length
+    ? active.map(v => `<tr><td>${v.nom} ${v.prenom}</td><td><span class="badge badge-blue">${v.studioId}</span></td><td style="color:${v.status==='expired'?'var(--red)':'var(--text-primary)'}">${fmtDate(v.sortie)}${v.status==='expired'?' ⚠️':''}</td></tr>`).join('')
+    : `<tr><td colspan="3" style="text-align:center;color:var(--text-dim);padding:20px">${t('no-visits')}</td></tr>`;
+
+  // Studio grid
+  document.getElementById('dashStudioGrid').innerHTML = studios.map(s => studioCardHtml(s, true)).join('');
+}
+
+// ════════════════════════════════════════════════
+//   STUDIOS
+// ════════════════════════════════════════════════
+let studioFilter = 'all';
+function filterStudios(f, btn) {
+  studioFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStudios();
+}
+function renderStudios() {
+  const container = document.getElementById('studiosByBloc');
+  container.innerHTML = '';
+  for (const bloc of BLOCS) {
+    const blocStudios = studios.filter(s => s.bloc === bloc && (studioFilter === 'all' || s.status === studioFilter));
+    if (!blocStudios.length && studioFilter !== 'all') continue;
+    const all = studios.filter(s => s.bloc === bloc);
+    const dispo = all.filter(s => s.status === 'available').length;
+    container.insertAdjacentHTML('beforeend', `
+      <div class="bloc-section">
+        <div class="bloc-title">
+          <span>🏢 ${lang==='ar'?'جناح':'BLOC'} ${bloc}</span>
+          <span style="font-size:11px;color:var(--text-secondary);margin-left:auto;margin-right:${lang==='ar'?'auto':'0'}">${dispo} ${t('bloc-dispo')} / ${all.length}</span>
+        </div>
+        <div class="studio-grid">${blocStudios.map(s => studioCardHtml(s, false)).join('')}</div>
+      </div>`);
+  }
+}
+function studioCardHtml(s, mini) {
+  const vis = s.visitorId ? visiteurs.find(v => v.id === s.visitorId) : null;
+  const smap = { available:'status-available', occupied:'status-occupied', maintenance:'status-maintenance', pending:'status-pending' };
+  const lmap = { available:t('st-available'), occupied:t('st-occupied'), maintenance:t('st-maintenance'), pending:t('st-pending') };
+  return `<div class="studio-card ${s.status}" onclick="openStudio('${s.id}')">
+    <div class="studio-num">${s.id}</div>
+    <div class="studio-bloc">${lang==='ar'?'جناح':'BLOC'} ${s.bloc}</div>
+    <div class="studio-status ${smap[s.status]}"><span class="status-dot"></span>${lmap[s.status]}</div>
+    ${vis && !mini ? `<div class="studio-visitor">👤 ${vis.nom} ${vis.prenom}</div>` : ''}
+  </div>`;
+}
+function openStudio(id) {
+  const s = studios.find(x => x.id === id);
+  const vis = s.visitorId ? visiteurs.find(v => v.id === s.visitorId) : null;
+  const dmd = demandes.find(d => d.studioId === id);
+  document.getElementById('modalStudioTitle').textContent = `🏢 ${lang==='ar'?'استوديو':'Studio'} ${s.id} — ${lang==='ar'?'جناح':'Bloc'} ${s.bloc}`;
+  let body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+    <div><div class="form-label">${lang==='ar'?'رقم الاستوديو':'N° STUDIO'}</div><div style="font-size:22px;font-weight:700;font-family:var(--font-mono)">${s.id}</div></div>
+    <div><div class="form-label">${lang==='ar'?'الجناح':'BLOC'}</div><div style="font-size:22px;font-weight:700">${lang==='ar'?'جناح':'Bloc'} ${s.bloc}</div></div>
+  </div>`;
+  if (vis) body += `<div class="panel" style="margin:0 0 16px 0">
+    <div class="panel-header"><div class="panel-title">👤 ${t('occupant')}</div></div>
+    <div class="panel-body"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+      <div><div class="form-label">${lang==='ar'?'الاسم':'NOM'}</div>${vis.nom} ${vis.prenom}</div>
+      <div><div class="form-label">${lang==='ar'?'رقم الأمر':'N° ORDRE'}</div><span style="font-family:var(--font-mono)">${vis.ordre}</span></div>
+      <div><div class="form-label">${lang==='ar'?'الدخول':'ENTRÉE'}</div>${fmtDate(vis.entree)}</div>
+      <div><div class="form-label">${lang==='ar'?'الخروج':'SORTIE'}</div>${fmtDate(vis.sortie)}</div>
+      <div><div class="form-label">${lang==='ar'?'المدة':'DURÉE'}</div>${vis.duree} ${t('vc-dure-unit')}</div>
+      <div><div class="form-label">${lang==='ar'?'المفتاح':'CLÉ'}</div>${vis.keyIssued ? `<span class="key-badge">${t('key-issued')}</span>` : `<span style="color:var(--red)">${t('key-not')}</span>`}</div>
+    </div></div></div>`;
+  if (dmd) body += `<div class="alert-box alert-info">${t('dmd-en-attente')} ${dmd.nom} ${dmd.prenom}</div>`;
+  document.getElementById('modalStudioBody').innerHTML = body;
+  let footer = '';
+  if (s.status === 'available') footer += `<button class="btn btn-primary" onclick="closeModal('modalStudio');openModal('modalAffectation');preselectStudio('${s.id}')">${t('btn-affecter')}</button>`;
+  if (s.status === 'occupied' && vis) footer += `<button class="btn btn-danger" onclick="closeModal('modalStudio');openDepartModal('${vis.id}')">${t('btn-depart-tb')}</button>`;
+  if (currentUser?.role === 'admin' && s.status !== 'occupied') {
+    const isMaint = s.status === 'maintenance';
+    footer += `<button class="btn btn-amber" onclick="toggleMaintenance('${s.id}');closeModal('modalStudio')">${isMaint ? t('btn-dispo') : t('btn-maint')}</button>`;
+  }
+  footer += `<button class="btn btn-ghost" onclick="closeModal('modalStudio')">${t('close')}</button>`;
+  document.getElementById('modalStudioFooter').innerHTML = footer;
+  openModal('modalStudio');
+}
+function preselectStudio(id) { setTimeout(() => { document.getElementById('fStudio').value = id; calcSortie(); }, 100); }
+async function toggleMaintenance(id) {
+  try { await rpc('toggle_maintenance', { p_sid: id }); } catch (e) { return; }
+  await reloadAndRender();
+  showToast(t('toast-maint'));
+}
+
+// ════════════════════════════════════════════════
+//   VISITEURS
+// ════════════════════════════════════════════════
+function renderVisiteurs() {
+  const search = document.getElementById('searchVisiteur')?.value.toLowerCase() || '';
+  const filterSt = document.getElementById('filterStatutVisiteur')?.value || 'all';
+  let list = visiteurs.filter(v => {
+    const match = (v.nom+' '+v.prenom+' '+v.ordre).toLowerCase().includes(search);
+    const st = filterSt === 'all' || v.status === filterSt;
+    return match && st;
+  });
+  const tbody = document.getElementById('visiteurTable');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-dim);padding:30px">${t('no-visits')}</td></tr>`; return; }
+  tbody.innerHTML = list.map(v => `<tr>
+    <td><strong>${v.nom}</strong> ${v.prenom}</td>
+    <td style="font-family:var(--font-mono);font-size:12px">${v.ordre}</td>
+    <td style="font-family:var(--font-mono)">${v.tel||'—'}</td>
+    <td><span class="badge badge-blue">${v.studioId||'—'}</span></td>
+    <td>${fmtDate(v.entree)}</td>
+    <td>${fmtDate(v.sortie)}</td>
+    <td>${v.duree} ${lang==='ar'?'ي':'j'}</td>
+    <td>${statusBadge(v.status)}</td>
+    <td>
+      ${v.status==='active'?`<button class="btn btn-danger btn-sm" onclick="openDepartModal('${v.id}')">${t('btn-depart-tb')}</button>`:''}
+      ${v.status==='expired'?`<button class="btn btn-danger btn-sm" onclick="openDepartModal('${v.id}')">${t('btn-force-depart')}</button>`:''}
+    </td>
+  </tr>`).join('');
+}
+function statusBadge(status) {
+  const m = { active:'badge-green', pending:'badge-blue', expired:'badge-red', departed:'badge-gray' };
+  const k = { active:'st-active', pending:'st-pending', expired:'st-expired', departed:'st-departed' };
+  return `<span class="badge ${m[status]||'badge-gray'}">${t(k[status]||status)}</span>`;
+}
+
+// ════════════════════════════════════════════════
+//   AFFECTATION
+// ════════════════════════════════════════════════
+function populateStudios() {
+  const sel = document.getElementById('fStudio');
+  const avail = studios.filter(s => s.status === 'available');
+  sel.innerHTML = `<option value="">${t('fstudio-placeholder')}</option>` +
+    avail.map(s => `<option value="${s.id}">${lang==='ar'?'استوديو':'Studio'} ${s.id} — ${lang==='ar'?'جناح':'Bloc'} ${s.bloc}</option>`).join('');
+}
+function calcSortie() {
+  const entree = document.getElementById('fEntree').value;
+  const duree = parseInt(document.getElementById('fDuree').value) || 0;
+  if (entree && duree) {
+    const d = new Date(entree); d.setDate(d.getDate() + duree);
+    document.getElementById('fSortie').value = d.toISOString().split('T')[0];
+  }
+}
+document.addEventListener('input', e => { if (e.target.id === 'fDuree' || e.target.id === 'fEntree') calcSortie(); });
+
+function openModal(id) { if (id === 'modalAffectation') { populateStudios(); applyTranslations(); } document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let submitting = false;
+async function soumettreAffectation() {
+  if (submitting) return;
+  const nom = document.getElementById('fNom').value.trim();
+  const prenom = document.getElementById('fPrenom').value.trim();
+  const ordre = document.getElementById('fOrdre').value.trim();
+  const tel = document.getElementById('fTel').value.trim();
+  const duree = parseInt(document.getElementById('fDuree').value);
+  const entree = document.getElementById('fEntree').value;
+  const studioId = document.getElementById('fStudio').value;
+  if (!nom || !prenom || !ordre || !duree || !entree || !studioId) { showToast(t('toast-fill'), 'amber'); return; }
+  submitting = true;
+  try {
+    await rpc('soumettre_demande', { p_nom: nom, p_prenom: prenom, p_ordre: ordre, p_tel: tel, p_duree: duree, p_entree: entree, p_studio: studioId });
+  } catch (e) { submitting = false; return; }
+  submitting = false;
+  closeModal('modalAffectation');
+  ['fNom','fPrenom','fOrdre','fTel','fDuree','fSortie'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fStudio').value = '';
+  document.getElementById('fEntree').value = new Date().toISOString().split('T')[0];
+  await loadData();
+  refreshAll(); showToast(t('toast-submit')); showPage('dashboard');
+}
+
+// ════════════════════════════════════════════════
+//   VALIDATIONS
+// ════════════════════════════════════════════════
+function renderValidations() {
+  const container = document.getElementById('validationsList');
+  if (!demandes.length) { container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><p>${t('no-valid')}</p></div>`; return; }
+  const canValidate = currentUser?.role === 'admin';
+  container.innerHTML = demandes.map(d => {
+    const s = studios.find(x => x.id === d.studioId);
+    return `<div class="validation-card">
+      <div class="vc-header">
+        <div><div class="vc-name">${d.nom} ${d.prenom}</div><div class="vc-studio">🏢 ${lang==='ar'?'استوديو':'Studio'} ${d.studioId} — ${lang==='ar'?'جناح':'Bloc'} ${s?.bloc||'?'}</div></div>
+        <span class="badge badge-blue">⏳ ${t('st-pending')}</span>
+      </div>
+      <div class="vc-info">
+        <div class="vc-field"><div class="vc-field-label">${t('vc-no-ordre')}</div><div class="vc-field-value">${d.ordre}</div></div>
+        <div class="vc-field"><div class="vc-field-label">${t('vc-telephone')}</div><div class="vc-field-value">${d.tel||'—'}</div></div>
+        <div class="vc-field"><div class="vc-field-label">${t('vc-duree')}</div><div class="vc-field-value">${d.duree} ${t('vc-dure-unit')}</div></div>
+        <div class="vc-field"><div class="vc-field-label">${t('vc-entree')}</div><div class="vc-field-value">${fmtDate(d.entree)}</div></div>
+        <div class="vc-field"><div class="vc-field-label">${t('vc-sortie')}</div><div class="vc-field-value">${fmtDate(d.sortie)}</div></div>
+        <div class="vc-field"><div class="vc-field-label">${t('vc-soumis')}</div><div class="vc-field-value">${d.createdBy}</div></div>
+      </div>
+      <div class="vc-actions">
+        ${canValidate
+          ? `<button class="btn btn-success" onclick="validerDemande('${d.id}')">${t('btn-valider')}</button>
+             <button class="btn btn-danger" onclick="refuserDemande('${d.id}')">${t('btn-refuser')}</button>`
+          : `<span style="font-size:12px;color:var(--text-dim)">${t('only-admin-val')}</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+async function validerDemande(id) {
+  try { await rpc('valider_demande', { p_id: id }); } catch (e) { return; }
+  await reloadAndRender(); showToast(t('toast-validated'));
+}
+async function refuserDemande(id) {
+  try { await rpc('refuser_demande', { p_id: id }); } catch (e) { return; }
+  await reloadAndRender(); showToast(t('toast-refused'), 'red');
+}
+
+// ════════════════════════════════════════════════
+//   DÉPART
+// ════════════════════════════════════════════════
+function openDepartModal(vid) {
+  const v = visiteurs.find(x => x.id === vid); if (!v) return;
+  departVisitorId = vid;
+  document.getElementById('departInfo').innerHTML = `
+    <div style="background:var(--bg-panel);border:1px solid var(--border);padding:16px;margin-bottom:16px">
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">${v.nom} ${v.prenom}</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px">${lang==='ar'?'الاستوديو':'Studio'}: <strong style="color:var(--accent)">${v.studioId}</strong></div>
+      <div style="font-size:12px;color:var(--text-secondary)">${t('depart-sortie-label')} ${fmtDate(v.sortie)}</div>
+    </div>`;
+  document.getElementById('depart-warning').textContent = t('depart-warning');
+  document.getElementById('btn-cancel-depart').textContent = t('btn-cancel-depart');
+  document.getElementById('btn-confirm-depart').textContent = t('btn-confirm-depart');
+  document.getElementById('depart-modal-title').textContent = t('depart-modal-title');
+  openModal('modalDepart');
+}
+async function confirmerDepart() {
+  if (!departVisitorId) return;
+  try { await rpc('confirmer_depart', { p_vid: departVisitorId }); } catch (e) { return; }
+  departVisitorId = null;
+  closeModal('modalDepart');
+  await reloadAndRender();
+  showToast(t('toast-depart'));
+}
+
+// ════════════════════════════════════════════════
+//   HISTORIQUE
+// ════════════════════════════════════════════════
+
+function renderHistorique() {
+  const search = document.getElementById('searchHistorique')?.value.toLowerCase() || '';
+  const dateFilter = document.getElementById('filterDateHist')?.value || '';
+  let list = historique.filter(h => {
+    const m = h.text.toLowerCase().includes(search) || h.by.toLowerCase().includes(search);
+    const d = dateFilter ? h.date.startsWith(dateFilter) : true;
+    return m && d;
+  });
+  const icons = { validation:'✅', refus:'❌', depart:'🚪', request:'📋', admin:'⚙️', expiration:'🚨', info:'ℹ️' };
+  const container = document.getElementById('historiqueList');
+  if (!list.length) { container.innerHTML = `<div class="empty-state"><div class="empty-icon">📁</div><p>${t('no-hist')}</p></div>`; return; }
+  container.innerHTML = list.map(h => `<div class="timeline-item">
+    <div class="timeline-time">${fmtDatetime(h.date)}</div>
+    <div class="timeline-text">${icons[h.type]||'•'} ${h.text}</div>
+    <div class="timeline-meta">👤 ${h.by}</div>
+  </div>`).join('');
+}
+function exportHistorique() {
+  const un = s => { const d = document.createElement('textarea'); d.innerHTML = s; return d.value; };
+  const rows = historique.map(h => `${fmtDatetime(h.date)} | ${h.type} | ${un(h.text)} | ${un(h.by)}`).join('\n');
+  const blob = new Blob([`${t('hist-export-title')}\n${'='.repeat(60)}\n\n${rows}`], { type:'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `historique_tabelbala_${new Date().toISOString().split('T')[0]}.txt`;
+  a.click(); showToast(t('toast-export'));
+}
+
+// ════════════════════════════════════════════════
+//   GESTION ADMIN
+// ════════════════════════════════════════════════
+function renderGestion() {
+  const tbody = document.getElementById('gestionTable');
+  const stlabels = { available:t('st-available'), occupied:t('st-occupied'), maintenance:t('st-maintenance'), pending:t('st-pending') };
+  const stbadge = { available:'badge-green', occupied:'badge-red', maintenance:'badge-amber', pending:'badge-blue' };
+  tbody.innerHTML = studios.map(s => {
+    const vis = s.visitorId ? visiteurs.find(v => v.id === s.visitorId) : null;
+    return `<tr>
+      <td style="font-family:var(--font-mono);font-weight:700">${s.id}</td>
+      <td>${lang==='ar'?'جناح':'Bloc'} ${s.bloc}</td>
+      <td><span class="badge ${stbadge[s.status]}">${stlabels[s.status]}</span></td>
+      <td>${vis ? `${vis.nom} ${vis.prenom}` : '—'}</td>
+      <td>
+        ${s.status==='available'?`<button class="btn btn-amber btn-sm" onclick="toggleMaintenance('${s.id}')">${t('btn-maint-sm')}</button>`:''}
+        ${s.status==='maintenance'?`<button class="btn btn-success btn-sm" onclick="toggleMaintenance('${s.id}')">${t('btn-dispo-sm')}</button>`:''}
+        ${s.status==='occupied'&&vis?`<button class="btn btn-danger btn-sm" onclick="openDepartModal('${vis.id}')">${t('btn-depart-tb')}</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+//   UTILS
+// ════════════════════════════════════════════════
+function fmtDate(d) { if (!d) return '—'; if (/^\d{4}-\d{2}-\d{2}$/.test(d)) d += 'T00:00:00'; return new Date(d).toLocaleDateString(t('locale')); }
+function fmtDatetime(d) { if (!d) return '—'; return new Date(d).toLocaleString(t('locale')); }
+
+function showToast(msg, type = 'accent') {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  const colors = { accent:'var(--accent)', amber:'var(--amber)', red:'var(--red)', green:'var(--green)' };
+  toastMsg.style.borderLeftColor = colors[type] || colors.accent;
+  if (lang === 'ar') { toastMsg.style.borderLeftColor = 'transparent'; toastMsg.style.borderRightColor = colors[type] || colors.accent; }
+  toastMsg.style.fontFamily = lang === 'ar' ? 'var(--font-ar)' : '';
+  toastMsg.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+// INIT
+document.getElementById('loginUser').value = 'brahmi.nadir';
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+applyTranslations();
+sb.auth.getSession().then(({ data }) => { if (data.session) enterApp(); });
+</script>
+</body>
+</html>
